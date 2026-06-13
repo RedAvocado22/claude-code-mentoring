@@ -1,0 +1,95 @@
+# Claude Code Mentoring Flow
+
+A structured setup for using Claude Code as an active **learning mentor** — not just a code generator.
+
+The core idea: instead of asking Claude to write everything for you, you define rules that force Claude to **teach, review, and guide** while you do the actual thinking and coding.
+
+---
+
+## How It Works
+
+**`CLAUDE.md`** — sets the rules for every session:
+- Tone and communication style
+- Two modes: explain-first (learning) vs. boilerplate-assist (execution)
+- Hard constraints on what Claude must never do
+
+**`memory/`** — persists context across sessions:
+- `mentoring_rules.md` — detailed mentoring protocol (how to review, how to teach)
+- `user_profile.md` — your background, current stack, known weak points
+- `MEMORY.md` — index file, loaded automatically each session
+
+Claude reads these files at the start of each session, so it always knows who you are and how to interact with you — no re-explaining every time.
+
+---
+
+## Setup
+
+1. Clone this repo or copy the files into your project root
+2. Fill in `memory/user_profile.md` with your actual background and weak points
+3. Customize `CLAUDE.md` → `## Project-Specific Rules` with your domain rules
+4. Open Claude Code in your project directory — it loads `CLAUDE.md` automatically
+
+Add this to the top of `CLAUDE.md` to make Claude load memory on session start:
+
+```
+> **Session start:** Read `./memory/mentoring_rules.md` and `./memory/user_profile.md` first.
+> **Memory path:** All memory read/write uses `./memory/` (project root).
+```
+
+---
+
+## The Two Modes
+
+**Mode A (Default — learning something new):**
+Claude explains the concept and reasoning first → you code → Claude reviews by asking guiding questions, never rewriting your code.
+
+**Mode B (Execution — you already know the pattern):**
+Trigger: *"I know this already, write the boilerplate"*
+Claude writes: JPA entities, mappers, repos, migration SQL, DTOs, exception classes, unit/integration tests.
+You always write: domain layer (models, value objects, events, business logic), configs, stubs.
+
+---
+
+## Key Constraints
+
+These are non-negotiable in the default setup:
+
+- Claude never implements business logic, state machine transitions, or saga/event handler bodies
+- Claude never rewrites your code — only points out problems, you fix
+- Code review follows: read all → correctness → edge cases → design → guiding questions → you find the bug
+
+---
+
+## Context Compact (Token Saving)
+
+When a session gets long, type `/compress` to get a handoff block:
+
+```json
+{
+  "t": "[timestamp]",
+  "doing": "[service.class.method]",
+  "approach": "[current reasoning]",
+  "decided": ["..."],
+  "done": ["..."],
+  "todo": ["..."],
+  "bug": "[error + hypothesis + tried]",
+  "next": "[specific next action]"
+}
+---WIP---
+[raw code snippet if mid-implementation]
+---END---
+```
+
+Then `/clear` and paste the block — Claude picks up exactly where you left off without re-reading the whole conversation.
+
+---
+
+## Customization
+
+The `memory/user_profile.md` template has sections for:
+- Your background and current learning goals
+- Tech stack you know vs. stack you're learning
+- Known weak points (so Claude targets them)
+- Habits to fix (e.g., "remind me to commit at natural milestones")
+
+The more specific your profile, the better the mentoring.
