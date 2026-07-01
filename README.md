@@ -51,7 +51,9 @@ Run once per project:
 /init-mentoring
 ```
 
-It copies the hook script into `.claude/hooks/`, merges the registration into `.claude/settings.json` (never overwrites existing settings), and confirms once it's live. Remove it any time by deleting the `Stop` entry from `.claude/settings.json`.
+It copies the three hook scripts into `.claude/hooks/`, merges both the `Stop` and `UserPromptSubmit` registrations into `.claude/settings.json` (never overwrites existing settings), and confirms once it's live. Remove it any time by deleting both hook entries from `.claude/settings.json`.
+
+**Prerequisites:** `jq` and the `claude` CLI must be on `PATH`. If either is missing, `/init-mentoring` will tell you which — and even if you skip that check, the hooks fail open (a missing dependency just means no reminders, never a broken session).
 
 ---
 
