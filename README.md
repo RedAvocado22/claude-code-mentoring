@@ -28,6 +28,7 @@ Claude reads these files at the start of each session, so it always knows who yo
 2. Fill in `memory/user_profile.md` with your actual background and weak points
 3. Customize `CLAUDE.md` → `## Project-Specific Rules` with your domain rules
 4. Open Claude Code in your project directory — it loads `CLAUDE.md` automatically
+5. Run `/init-mentoring` once (see below) so `./memory/` keeps growing without you having to remember to ask for it
 
 Add this to the top of `CLAUDE.md` to make Claude load memory on session start:
 
@@ -35,6 +36,22 @@ Add this to the top of `CLAUDE.md` to make Claude load memory on session start:
 > **Session start:** Read `./memory/mentoring_rules.md` and `./memory/user_profile.md` first.
 > **Memory path:** All memory read/write uses `./memory/` (project root).
 ```
+
+---
+
+## Memory That Grows Without You Asking
+
+A memory file you never update is just a stale snapshot from the day you cloned this repo. The setup above works — but it only works if someone actually follows the `SESSION UPDATE PROTOCOL` in `memory/MEMORY.md` at the end of every session, by hand, every time. In practice that gets skipped, and the mentoring quality quietly degrades back to a plain chatbot with no memory of yesterday.
+
+`/init-mentoring` closes that gap. It installs two hooks: `Stop` fires after every response and immediately forks a background worker, so it never adds latency to your turn. The worker ships the last turn to a cheap, fast model (Haiku) with a short rubric — "is this a decision, a correction/confirmation, a progress update, or a pattern insight?" A `NO` costs nothing and never touches the main conversation. A `YES` gets written to a small pending file, which `UserPromptSubmit` picks up on your *next* message and surfaces as a one-line reminder — at which point Claude decides what to actually write and where, following the same protocol as before. The filter never writes memory itself, it just makes sure the question gets asked, without ever making you wait for the answer.
+
+Run once per project:
+
+```
+/init-mentoring
+```
+
+It copies the hook script into `.claude/hooks/`, merges the registration into `.claude/settings.json` (never overwrites existing settings), and confirms once it's live. Remove it any time by deleting the `Stop` entry from `.claude/settings.json`.
 
 ---
 
